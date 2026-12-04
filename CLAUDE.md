@@ -28,6 +28,7 @@ because they must hold even when a skill is not loaded.
 | creating a new feature (generates the slice, DI and route) | `new-feature-scaffold`, then `check-layers` |
 | creating or moving a feature, adding a file, wiring DI | `flutter-clean-architecture`, then `check-layers` |
 | writing a Bloc, event or state | `flutter-bloc-state` |
+| overlapping events (search as you type, debounce, double submit, polling) or heavy work that freezes the UI | `flutter-concurrency` |
 | writing a usecase, repository, entity, model or JSON mapping, or handling decimals | `dart-result-and-models` |
 | adding local persistence, an outbox or sync (adds sembast/sqflite first) | `flutter-offline-first` |
 | writing a screen or widget (strings, colours, spacing, assets) | `flutter-ui-constants` |
