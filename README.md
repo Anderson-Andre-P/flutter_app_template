@@ -380,6 +380,7 @@ rules and `AGENTS.md` is a short version for other tools.
 | --- | --- |
 | `flutter-clean-architecture` | Creating or moving a feature, wiring DI |
 | `flutter-bloc-state` | Writing a Bloc, event or state |
+| `flutter-concurrency` | Debounce, stale replies, double submit, polling and isolates |
 | `dart-result-and-models` | Usecases, repositories, models and JSON |
 | `flutter-ui-constants` | Screens and widgets (strings, colours, spacing, assets) |
 | `flutter-accessibility` | Screen reader, tap targets, 200% text and contrast, with their tests |
