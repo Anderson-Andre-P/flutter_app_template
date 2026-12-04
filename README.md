@@ -1,196 +1,556 @@
-# Flutter App Template
+<!---
+Titulo: Flutter App Template
+Nome do repositório: flutter_app_template
+Data do upload: 10.11.26
+Cor do badge: 004AC6
+-->
 
-Modelo para criar novos apps Flutter (Android e iOS) já com toda a fundação
-pronta, para que o time só precise programar as telas do produto.
+<h1 align="center" id="top">Flutter App Template</h1>
 
-- **Arquitetura:** Clean Architecture por feature (`domain` / `data` /
-  `application` / `presentation`), com um `core/` compartilhado.
-- **Estado:** só Bloc (`flutter_bloc`). Não usa Cubit, provider nem ChangeNotifier.
-- **DI e navegação:** `get_it` e `go_router`, com redirect pela sessão.
-- **Erros:** usecases retornam `Result<T>` selado e nunca lançam exceção.
-- **Design system:** tokens de cor, espaçamento, raio, tipografia e
-  elevação, com tema **claro e escuro**, widgets base, dialogs e snackbars.
-- **Telas de exemplo:** splash, entrar, criar conta, início em grade com
-  17 demonstrações. São 6 telas (painel, extrato, detalhe, formulário,
-  sucesso e estados) e 11 catálogos de componentes (widgets, barra inferior,
-  modais, bottom sheets, toasts, gráficos, controles, formulários,
-  navegação, conversa e mídia e cartões). Há também a aba Configurações,
-  com troca de tema e saída. A autenticação e os dados
-  são **falsos e locais**, sem backend.
-- **Skills de IA:** `.claude/` com skills, rules, hooks e permissões, mais o
-  `CLAUDE.md` e o `AGENTS.md`.
+<p align="center">
+  <a href="https://github.com/Anderson-Andre-P/flutter_app_template">
+    <img alt="Made by Anderson André" src="https://img.shields.io/badge/-Github-004AC6?style=for-the-badge&logo=Github&logoColor=white&link=https://github.com/Anderson-Andre-P" />
+  </a>
+  <a href="https://www.linkedin.com/in/anderson-andre-pereira/">
+    <img alt="Anderson André" src="https://img.shields.io/badge/-Anderson%20André-004AC6?style=for-the-badge&logo=Linkedin&logoColor=white" />
+  </a>
+  <img alt="Repository size" src="https://img.shields.io/github/repo-size/Anderson-Andre-P/flutter_app_template?style=for-the-badge&label=Repo%20Size:&labelColor=004AC6&color=004AC6">
+</p>
 
-## Requisitos
+<p align="center">
+  <img alt="Upload date" src="https://img.shields.io/badge/flutter__app__template-10.11.26-004AC6?style=for-the-badge&labelColor=004AC6">
+  <img alt="GitHub last commit" src="https://img.shields.io/github/last-commit/Anderson-Andre-P/flutter_app_template?style=for-the-badge&label=last%20commit:&labelColor=004AC6&color=004AC6">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-004AC6?style=for-the-badge&labelColor=004AC6&color=004AC6">
+</p>
 
-- Flutter 3.47 (stable) / Dart 3.13
-- Python 3.9+ (scripts das skills)
+<p align="center">
+  <a href="#about">About</a> &#xa0; | &#xa0;
+  <a href="#technologies">Technologies</a> &#xa0; | &#xa0;
+  <a href="#how-to-contribute">How to Contribute</a> &#xa0; | &#xa0;
+  <a href="#executing-project">Executing Project</a> &#xa0; | &#xa0;
+  <a href="#license">License</a> &#xa0; | &#xa0;
+  <a href="https://github.com/Anderson-Andre-P" target="_blank">Author</a>
+</p>
 
-## Começando um app novo
+<p align="center"><b>English</b> &#xa0; | &#xa0; <a href="README-pt-BR.md">Português (Brasil)</a></p>
 
-1. No GitHub, clique em **Use this template** e clone o novo repositório.
-2. Rode `flutter pub get`.
-3. Renomeie o app (veja a seção abaixo).
-4. Ative o hook de commit: `git config core.hooksPath .githooks`.
-5. Rode o app: `bash scripts/run.sh`.
+## About
 
-### Renomeando
+Every new Flutter app starts with the same week of work: folders, dependency
+injection, routing, error handling, storage, an HTTP client, a theme, base
+widgets, tests and lint rules. Done again for each app, it is also done a
+little differently each time. This template removes that week. It is the
+starting point of the owner's Flutter apps (Android and iOS): a new app is
+created from it and only writes its own screens.
 
-O template usa o package `flutter_app_template`, o id `com.example.app_template`
-e o nome `App Template`.
+What makes it different from a plain `flutter create`:
 
-```bash
-# 1. Application id (Android) e bundle id (iOS)
-dart run change_app_package_name:main com.suaempresa.seuapp
+- The architecture is decided and **checked by scripts**, not only described.
+- Errors are values: usecases return a sealed `Result<T>` and never throw.
+- One state manager, Bloc, for everything.
+- A complete light/dark design system with more than 70 base widgets, all
+  built from tokens.
+- Example screens running on **fake, local repositories**: the app works on
+  a fresh clone, with no backend and no account.
+- Agent rules, skills and hooks for AI coding tools in `.claude/`, plus
+  `CLAUDE.md` and `AGENTS.md`.
 
-# 2. Nome exibido no aparelho
-dart pub global activate rename
-rename setAppName --targets android,ios --value "Seu App"
+The user interface copy is in Brazilian Portuguese (`pt-BR`); code, comments
+and agent docs are in English.
 
-# 3. Nome do package Dart: troque `name:` no pubspec.yaml e substitua os imports
-grep -rl 'package:flutter_app_template/' lib test | xargs sed -i '' 's|package:flutter_app_template/|package:seu_app/|g'
+#### How it works
+
+**Start-up.** `lib/main.dart` does four things, in this order:
+
+1. Reads the configuration with `EnvConfig.fromEnvironment()` (values from `--dart-define`).
+2. Registers every dependency with `setupDependencies(config)` (`lib/core/di/injection_container.dart`).
+3. Starts the two app-wide Blocs: `ThemeModeBloc` (loads the saved theme) and `SessionBloc` (checks the stored session).
+4. Builds the router and runs the app inside `Monitoring.run`, which enables Sentry only when a DSN is set.
+
+**Layers.** Code is organised by feature, and each feature has the same four layers:
+
+```
+lib/features/<feature>/
+  domain/         entities, repository interfaces, usecases (pure Dart)
+  data/           repository implementations, models with hand-written fromJson/toJson
+  application/    Blocs that call usecases
+  presentation/   pages, widgets and <feature>_strings.dart
+  <feature>_feature.dart   void register<Feature>Feature(GetIt sl)
 ```
 
-No Linux, use `sed -i` (sem as aspas vazias). Por fim, troque também o
-`App.title` em `lib/app/app.dart`.
+```mermaid
+flowchart LR
+  P[presentation] --> A[application]
+  P --> D[domain]
+  A --> D
+  DA[data] --> D
+  D --> C[pure core: error, usecase, utils, logger, session port]
+  DI[core/di] -.registers.-> DA
+  DI -.registers.-> A
+```
 
-## Estrutura
+| Rule | Why |
+| --- | --- |
+| `domain` imports only the Dart SDK, `equatable` and pure-Dart `core/` files | Business rules stay testable without Flutter or plugins |
+| `data` implements the `domain` interfaces | A fake repository can be swapped for a real one in DI only |
+| `presentation` never imports `data` | Screens do not know where data comes from |
+| A feature never imports another feature, nor `lib/app` | Features can be deleted or moved without breaking others |
+| `core/` never imports a feature, except `core/di` | `core/di` is the composition root, the only place that wires everything |
+
+When `core` needs something from a feature, it declares a **port**. Example:
+`SessionBloc` (in `core/session`) needs to read and end the session, so it
+depends on the `SessionPort` interface. The auth feature implements it in
+`AuthSessionAdapter`, and `core/di` connects both.
+
+**Result and errors.** Errors travel in two forms, each in one direction:
+
+```mermaid
+flowchart LR
+  R[ApiClient / storage] -- throws AppException --> Repo[Repository]
+  Repo -- throws --> U[Usecase]
+  U -- mapExceptionToFailure --> RES["Result&lt;T&gt;: Success or ResultFailure(Failure)"]
+  RES --> B[Bloc: switch on Result, emits state]
+```
+
+- Infrastructure **throws** `AppException` subtypes: `NetworkException`,
+  `ServerException(statusCode)`, `UnauthorizedException`, `StorageException`.
+- A usecase validates its input, calls the repository inside `try/catch` and
+  **returns** `Result<T>`. It never throws.
+- `mapExceptionToFailure` (`core/error/failure_mapper.dart`) turns the
+  exception into a `Failure`. Anything unknown becomes `UnexpectedFailure`.
+- `Result` and `Failure` are `sealed`, so a `switch` over them must handle
+  every case, and the compiler rejects a missing branch. `Result` also has
+  `fold` and `map`.
+- Each `Failure` carries a user-facing message in pt-BR that a screen can
+  show directly.
+
+| Exception | Failure | Default message |
+| --- | --- | --- |
+| `NetworkException` | `NetworkFailure` | Sem conexão. Tente de novo em instantes. |
+| `UnauthorizedException` | `UnauthorizedFailure` | Sua sessão expirou. Entre novamente. |
+| `ServerException` | `ServerFailure(statusCode)` | Não foi possível concluir. Tente de novo. |
+| `StorageException` | `StorageFailure` | Não foi possível acessar os dados do aparelho. |
+| anything else | `UnexpectedFailure` | Algo deu errado. Tente de novo. |
+| (input check in the usecase) | `ValidationFailure` | set by the usecase |
+
+Every usecase implements `UseCase<T, Params>` (`core/usecase/usecase.dart`)
+and is called like a function: `await signIn(params)`. A usecase with no
+input receives `const NoParams()`.
+
+**Dependency injection.** [GetIt](https://pub.dev/packages/get_it) is the
+service locator, exposed as `sl`. `setupDependencies` first registers the
+core services (config, logger, secure storage, preferences, `http.Client`,
+`ApiClient`, `ThemeModeBloc`), then calls `registerAuthFeature` and
+`registerExamplesFeature`, and only then registers `SessionBloc`, because it
+needs the `SessionPort` the auth feature provides. Repositories and usecases
+are lazy singletons; page Blocs are factories (a new one per screen). Only
+the composition root (`core/di`, `lib/app`, `main.dart`) reads `sl`; widgets
+get Blocs through `BlocProvider`.
+
+**Routing.** [go_router](https://pub.dev/packages/go_router). Every path is a
+constant in `lib/app/navigation/app_routes.dart`; the routes are in
+`app_router.dart`. The router listens to `SessionBloc` and re-runs the
+redirect on every session change. The access policy is a pure function,
+`resolveRedirect`, so it is unit-tested:
+
+| Session status | Rule |
+| --- | --- |
+| `unknown` | Stay on the splash (`/`); any other path goes to the splash |
+| `unauthenticated` | Public paths (`/entrar`, `/criar-conta`) are allowed; anything else goes to `/entrar` |
+| `authenticated` | Public paths and the splash go to `/inicio`; the rest is allowed |
+
+The signed-in area is a `StatefulShellRoute.indexedStack` with two tabs, Início
+(`/inicio`) and Configurações (`/configuracoes`), so each tab keeps its own
+stack. The page Bloc is created in the route with `BlocProvider`, and
+navigation is passed to the page as callbacks, so pages never import the
+router.
+
+**Session flow.**
+
+```mermaid
+stateDiagram-v2
+  [*] --> unknown: app starts (splash)
+  unknown --> authenticated: SessionChecked finds a stored user
+  unknown --> unauthenticated: no stored user
+  unauthenticated --> authenticated: SessionStarted (sign in / sign up)
+  authenticated --> unauthenticated: SessionEnded (sign out)
+```
+
+Signing out always ends the session locally, even if the port fails to clean
+up storage.
+
+**Bloc conventions.** Bloc is the only state manager: no Cubit, no `provider`,
+no `ChangeNotifier`. Events go in, states come out, and both are `Equatable`.
+
+| | Feature-level Bloc | Screen-local Bloc |
+| --- | --- | --- |
+| Holds | Data and flows built from usecases | Transient UI state of one screen (selected tab, chip) |
+| Calls usecases | Yes | Never |
+| Example | `SignInBloc`, `ActivityListBloc` | `DemoSelectionBloc` |
+
+A typical handler: emit a loading state, call the usecase, then `switch` on
+the `Result` and emit success or failure (see `SignInBloc`). It ignores a new
+submit while one is loading. `emit` is only called inside a handler; a timer
+or stream callback adds an event instead.
+
+**Design system.** Colours live in `lib/core/theme/app_colors.dart`, in
+`AppColors.light` and `AppColors.dark`, with the same role names in both
+modes; dark mode differs only in colours and has no shadows. Spacing, radius,
+sizes and durations are tokens in `app_tokens.dart`, and text styles are in
+`app_typography.dart` (Inter 400/500/700). Sizes follow the screen through
+`flutter_screenutil_plus`, on a 360 x 690 design frame (`AppScreen.designSize`).
+The scaling happens only inside the tokens, so a widget writes `AppSpacing.lg`,
+never `16.w`. Tokens are getters, so they are not `const`.
+
+```dart
+final c = context.colors;                       // palette of the active mode
+Text('Olá', style: AppTypography.title.copyWith(color: c.textPrimary));
+SizedBox(height: AppSpacing.lg);                // scale: xxs 2, xs 4 ... x4l 40
+BorderRadius r = AppRadius.brMd;                // xs 6 ... xl 22, full
+```
+
+Widgets never contain literal strings, colours, sizes or asset paths:
+strings go to `*_strings.dart`, colours and sizes come from the tokens, and
+asset paths from `core/constants/assets/`. The theme mode follows the system
+by default; it can be forced in Settings and is saved in `shared_preferences`.
+
+**Configuration.** There are no flavors: one `lib/main.dart`. Two optional
+values come from `--dart-define`, both with safe defaults:
+
+| Key | Default | Use |
+| --- | --- | --- |
+| `API_BASE_URL` | `https://api.example.com` | Base URL of `ApiClient` |
+| `SENTRY_DSN` | empty | Empty disables Sentry |
+
+`scripts/run.sh` and `scripts/build.sh` pass `--dart-define-from-file=.env.json`
+automatically when `.env.json` exists. That file is git-ignored; copy it from
+`.env.example.json`.
+
+**Networking and storage.** `ApiClient` (`core/network/api_client.dart`) is a
+thin JSON client over `package:http`. It resolves paths against
+`API_BASE_URL`, attaches the stored token as `Authorization: Bearer`, times out
+after 30 seconds, and converts failures into exceptions: 401 to
+`UnauthorizedException`, any other non-2xx to `ServerException`, timeouts and
+socket or client errors to `NetworkException`. `SecureStorage` wraps
+`flutter_secure_storage` (token and user); `PreferencesStorage` wraps
+`shared_preferences` (theme). Every key is in `StorageKeys`.
+
+**Fake authentication.** `FakeAuthRepository` stands in for a backend. It
+waits 600 ms to simulate the network, accepts any valid e-mail with a password
+of at least 8 characters, and saves a fake token and the user in secure
+storage. On sign in, the name is derived from the e-mail
+(`maria.silva@x.com` becomes `Maria Silva`).
+
+**Tooling.** Mechanical checks keep the rules honest:
+
+| Tool | What it checks |
+| --- | --- |
+| `scripts/analyze.sh` | `dart format` (fails on unformatted files) and `flutter analyze` |
+| `scripts/test.sh` | Runs `flutter test` and prints a summary per feature, the failures and the 10 slowest tests (`tool/test_summary.dart`) |
+| `check_layers.py` | Layer boundaries: domain purity (also through `core` imports), presentation importing data, data or application importing presentation, cross-feature imports, core importing features |
+| `audit_rules.py` | What the analyzer does not catch: Cubit, provider/ChangeNotifier, JSON code generation, literal user strings, colour, spacing and radius literals, decimal fields stored as `double` |
+| `tool/validate_skills.py` | The agent skills in `.claude/skills/` follow the skill format |
+| `.githooks/commit-msg` | Every commit message is `tipo(escopo): mensagem` with an allowed type, and has no attribution trailer |
+
+`check_layers.py` and `audit_rules.py` live in `.claude/skills/check-layers/scripts/`
+and `.claude/skills/audit-golden-rules/scripts/`. They use only the Python
+standard library, and their exceptions are in `.claude/skill-config/`, each
+with a written reason. The only allowed exception today is `core/di`
+importing features.
+
+**Starting a new app from the template.**
+
+1. On GitHub, click **Use this template** and clone the new repository.
+2. Run `flutter pub get`.
+3. Rename the app. The template uses the Dart package `flutter_app_template`,
+   the application id and bundle id `com.example.app_template`, and the
+   display name `App Template`.
+
+   ```bash
+   # Android application id and iOS bundle id (change_app_package_name is a dev dependency)
+   dart run change_app_package_name:main com.yourcompany.yourapp
+
+   # Name shown on the device
+   dart pub global activate rename
+   rename setAppName --targets android,ios --value "Your App"
+
+   # Dart package name: change `name:` in pubspec.yaml, then replace the imports
+   grep -rl 'package:flutter_app_template/' lib test | xargs sed -i '' 's|package:flutter_app_template/|package:your_app/|g'
+   ```
+
+   On Linux, use `sed -i` (without the empty quotes). Then change `App.title`
+   in `lib/app/app.dart` and `description` in `pubspec.yaml`.
+4. Turn on the commit hook: `git config core.hooksPath .githooks`.
+5. Change the brand: replace the values in `AppColors.light` and `AppColors.dark`.
+6. Remove the example screens (below) and write the app's own features.
+7. Connect a backend: implement `AuthRepository` with `ApiClient` and register
+   it in `registerAuthFeature` instead of `FakeAuthRepository`. Nothing else
+   needs to change.
+
+**Removing the example screens.** All demos live in `lib/features/examples`:
+
+1. Delete `lib/features/examples` and `test/features/examples`.
+2. Remove `registerExamplesFeature` from `lib/core/di/injection_container.dart`.
+3. In `lib/app/navigation/`, remove the example routes (`_exampleRoutes`,
+   `_openDemo`, `transferDone`) and the example paths in `app_routes.dart`.
+4. Replace the content of `HomePage` and delete `home_demo.dart`.
+
+**Adding a feature.**
+
+1. Create `lib/features/<feature>/{domain,data,application,presentation}`.
+2. Register its dependencies in `<feature>_feature.dart` and call that function
+   from `setupDependencies`.
+3. Add the path to `app_routes.dart` and a `GoRoute` in `app_router.dart`,
+   creating the page Bloc with `BlocProvider`. Public paths go in `AppRoutes.public`.
+4. Mirror the tests under `test/`.
+
+#### Functionalities Implemented
+
+| Section | What it does |
+| --- | --- |
+| **Splash** | Shown while the stored session is checked |
+| **Sign in / Sign up** | Forms with validation, running on the fake repository |
+| **Home** | Shell with bottom navigation and a grid of 17 demos |
+| **Example screens** | 6 screens: dashboard, statement, detail, form (transfer), success and states (loading, empty, error, offline) |
+| **Component catalogues** | 11 pages: widgets, bottom bar, modals, bottom sheets, toasts, charts, controls, forms, navigation, chat and media, cards |
+| **Settings** | Account menu, theme mode (system, light, dark), app version and sign out |
+| **Core** | Config, DI, `Result`, typed errors, logger, optional Sentry, HTTP client, secure and preference storage, session, theme tokens, validators and formatters |
+
+#### Project structure
 
 ```
 lib/
-  main.dart          bootstrap: config, DI, Sentry opcional, rotas, runApp
-  app/               App (temas, pt-BR, blocs globais) e navigation/
+  main.dart          bootstrap: config, DI, optional Sentry, router, runApp
+  app/               App (themes, pt-BR, global blocs) and navigation/
   core/
-    config/          EnvConfig (via --dart-define)
-    constants/       assets/ (caminhos), strings/ (textos comuns), keys/ (storage)
+    config/          EnvConfig (from --dart-define)
+    constants/       assets/ (paths), strings/ (shared copy), keys/ (storage)
     di/              injection_container.dart (composition root)
     error/           AppException, Failure, Result, failure_mapper
-    logging/         AppLogger (interface pura) e DebugAppLogger
-    monitoring/      Sentry, ligado só se SENTRY_DSN estiver definido
-    network/         ApiClient (http + token + erros tipados)
-    session/         SessionBloc e SessionPort
-    storage/         SecureStorage e PreferencesStorage
-    theme/           tokens, paletas claro/escuro, ThemeData, modo de tema
-    usecase/         contrato UseCase
-    utils/           validators, initials
-    widgets/         componentes do design system, dialogs/ e snackbar
+    logging/         AppLogger (pure interface) and DebugAppLogger
+    monitoring/      Sentry, on only when SENTRY_DSN is set
+    network/         ApiClient (http + token + typed errors)
+    session/         SessionBloc and SessionPort
+    storage/         SecureStorage and PreferencesStorage
+    theme/           tokens, light/dark palettes, ThemeData, theme mode
+    usecase/         UseCase contract
+    utils/           validators, formatters, initials, search
+    widgets/         design system components, dialogs/ and snackbar
   features/
-    auth/            splash, entrar, criar conta (FakeAuthRepository)
-    examples/        telas de demonstração com dados falsos (descartável)
-    home/            shell com navegação inferior e grade de demonstrações
-    settings/        configurações: conta, tema, versão e saída
-assets/              images/  vectors/  audios/  fonts/ (Inter, OFL)
-scripts/             run.sh  build.sh  test.sh  analyze.sh
-tool/                resumo de testes e validação das skills
+    auth/            splash, sign in, sign up (FakeAuthRepository)
+    examples/        demo screens on fake data (disposable)
+    home/            shell with bottom navigation and the demo grid
+    settings/        settings tab
+assets/              images/ vectors/ audios/ fonts/ (Inter, OFL)
+scripts/             run.sh build.sh test.sh analyze.sh
+tool/                test summary and skill validation
+.claude/             skills, rules, hooks and permissions for AI agents
+.githooks/           commit-msg
+docs/                design-system-backlog.md
 ```
 
-## Criando uma feature
+Assets are organised by type. Each file is named after its Dart constant in
+snake_case (`AppImages.appLogo` is `assets/images/app_logo.png`).
 
-1. Crie `lib/features/<feature>/{domain,data,application,presentation}`.
-2. Registre as dependências em `<feature>_feature.dart`
-   (`void register<Feature>Feature(GetIt sl)`) e chame essa função em
-   `setupDependencies` (`lib/core/di/injection_container.dart`).
-3. Adicione a rota em `lib/app/navigation/app_routes.dart` e o `GoRoute` em
-   `app_router.dart`, criando o Bloc da página com `BlocProvider`.
-4. Espelhe os testes em `test/`.
+#### AI agent setup
 
-Antes de entregar, rode
-`python3 .claude/skills/check-layers/scripts/check_layers.py` e
-`python3 .claude/skills/audit-golden-rules/scripts/audit_rules.py`.
+`.claude/` holds the rules for AI coding agents. `CLAUDE.md` has the golden
+rules and `AGENTS.md` is a short version for other tools.
 
-### Removendo as telas de exemplo
+| Skill | When to use |
+| --- | --- |
+| `flutter-clean-architecture` | Creating or moving a feature, wiring DI |
+| `flutter-bloc-state` | Writing a Bloc, event or state |
+| `dart-result-and-models` | Usecases, repositories, models and JSON |
+| `flutter-ui-constants` | Screens and widgets (strings, colours, spacing, assets) |
+| `flutter-testing-conventions` | Writing or fixing tests |
+| `flutter-offline-first` | Local persistence and sync (add sembast/sqflite first) |
+| `git-commit-conventions` | Commits (Conventional, in Portuguese, no AI trailer) |
+| `check-layers` | Checking the boundaries between layers |
+| `audit-golden-rules` | Checking the rules the analyzer does not catch |
 
-As demonstrações ficam todas em `lib/features/examples`. Para começar limpo:
+`.claude/settings.json` denies pushes, branch creation, merges, rebases and
+emulator or device runs, and asks before destructive git commands, `flutter
+clean`, `dart fix` and dependency changes. Two hooks in `.claude/hooks/` block
+commits with attribution trailers and pull requests into any base other than
+`homolog`.
 
-1. Apague `lib/features/examples` e `test/features/examples`.
-2. Tire `registerExamplesFeature` de `lib/core/di/injection_container.dart`.
-3. Em `lib/app/navigation/`, remova as rotas de exemplo (`_exampleRoutes`,
-   `_openDemo`, `transferDone`) e os caminhos marcados em `app_routes.dart`.
-4. Troque o conteúdo de `HomePage` (e apague `home_demo.dart`).
+#### Main Achievements
 
-### Usando um backend real
+- [x] Feature-first Clean Architecture, with the layers checked by scripts
+- [x] Sealed `Result<T>` and typed failures; usecases never throw
+- [x] Session-aware routing with a pure, unit-tested redirect policy
+- [x] Light and dark design system with every item of the design-system backlog done
+- [x] 91 test files covering core, features, navigation, widgets in both themes and the tooling
+- [x] Commit message hook and AI agent guardrails
+- [ ] Continuous integration (there is no GitHub Actions workflow yet)
+- [ ] Translations beyond pt-BR (the app supports a single locale)
 
-Implemente `AuthRepository` com o `ApiClient` e registre essa implementação em
-`registerAuthFeature` no lugar do `FakeAuthRepository`. Nada mais precisa mudar.
+## Technologies
 
-## Tema e tokens
+The project was developed using the following technologies and tools:
 
-```dart
-final c = context.colors;                       // paleta do modo ativo
-Text('Olá', style: AppTypography.title.copyWith(color: c.textPrimary));
-SizedBox(height: AppSpacing.lg);                // escala: xs 4 … x4l 40
-BorderRadius r = AppRadius.brMd;                // xs 6 … xl 22, full
-```
+### Mobile
 
-- As cores ficam em `lib/core/theme/app_colors.dart`, em `AppColors.light` e
-  `AppColors.dark`, com os mesmos nomes de papel nos dois modos. Para trocar a
-  marca, basta trocar os valores.
-- O modo segue o sistema por padrão. Em Configurações dá para forçar claro ou escuro,
-  e a escolha fica salva.
-- As medidas acompanham o tamanho da tela pelo `flutter_screenutil_plus`, a
-  partir de um quadro de design de 360 × 690 (`AppScreen.designSize`). A escala
-  fica só dentro dos tokens: larguras com `.w`, alturas com `.h`, raios e
-  espaçamentos com `.r` e fontes com `.sp`. Nos widgets, escreva
-  `AppSpacing.lg`, nunca `16.w`. Como os tokens são getters, não use `const`
-  em expressões que dependem deles.
-- Nunca use cores, medidas, textos ou caminhos de asset literais nos widgets:
-  use os tokens, os `*_strings.dart` e as classes em `core/constants/assets/`.
+- [Flutter](https://flutter.dev/)
+- [Dart](https://dart.dev/)
+- [material_ui](https://pub.dev/packages/material_ui)
+- [flutter_screenutil_plus](https://pub.dev/packages/flutter_screenutil_plus)
+- [flutter_svg](https://pub.dev/packages/flutter_svg), [cached_network_image](https://pub.dev/packages/cached_network_image), [google_fonts](https://pub.dev/packages/google_fonts), [intl](https://pub.dev/packages/intl)
+- [connectivity_plus](https://pub.dev/packages/connectivity_plus), [device_info_plus](https://pub.dev/packages/device_info_plus), [package_info_plus](https://pub.dev/packages/package_info_plus), [permission_handler](https://pub.dev/packages/permission_handler), [url_launcher](https://pub.dev/packages/url_launcher)
 
-## Assets
+### Architecture
 
-Coloque cada arquivo na pasta do seu tipo e crie a constante correspondente:
+Feature-first Clean Architecture: a pure Dart domain, Blocs in the
+application layer, Flutter only in presentation, and a shared `core/`.
 
-```dart
-// lib/core/constants/assets/app_images.dart
-static const appLogo = '$_base/app_logo.png';   // assets/images/app_logo.png
-```
+- [Bloc](https://bloclibrary.dev/)
+- [GetIt](https://pub.dev/packages/get_it)
+- [go_router](https://pub.dev/packages/go_router)
+- [Equatable](https://pub.dev/packages/equatable)
 
-## Configuração
+### Network and persistence
 
-O template não usa flavors. A configuração opcional vem por `--dart-define`:
+- [http](https://pub.dev/packages/http)
+- [flutter_secure_storage](https://pub.dev/packages/flutter_secure_storage)
+- [shared_preferences](https://pub.dev/packages/shared_preferences)
 
-| Chave | Padrão | Uso |
-|---|---|---|
-| `API_BASE_URL` | `https://api.example.com` | base do `ApiClient` |
-| `SENTRY_DSN` | vazio | vazio desliga o Sentry |
+### Observability
 
-Copie `.env.example.json` para `.env.json` (que está no gitignore). Os
-scripts `run.sh` e `build.sh` leem esse arquivo automaticamente.
+- [logger](https://pub.dev/packages/logger)
+- [sentry_flutter](https://pub.dev/packages/sentry_flutter)
 
-## Comandos
+### Test
+
+- [flutter_test](https://docs.flutter.dev/testing)
+- [bloc_test](https://pub.dev/packages/bloc_test)
+- [mocktail](https://pub.dev/packages/mocktail)
+- [fake_async](https://pub.dev/packages/fake_async)
+
+### Tooling
+
+- [flutter_lints](https://pub.dev/packages/flutter_lints)
+- [change_app_package_name](https://pub.dev/packages/change_app_package_name)
+- [flutter_launcher_icons](https://pub.dev/packages/flutter_launcher_icons)
+- [Python 3](https://www.python.org/) (layer and rule checks, commit hook)
+
+## How to Contribute
+
+If you want to contribute to the project, you can follow these steps:
+
+#### Step 1
+
+Fork this repository and clone it to your local machine using the code below.
 
 ```bash
-bash scripts/run.sh            # flutter run (+ .env.json)
-bash scripts/analyze.sh        # formatação + análise estática
-bash scripts/test.sh           # testes + resumo por feature
-bash scripts/build.sh apk      # apk | appbundle | ipa
+git clone https://github.com/Anderson-Andre-P/flutter_app_template.git
 ```
 
-## Skills de IA
+#### Step 2
 
-As skills ficam em `.claude/skills/` e os valores do projeto em
-`.claude/skill-config/`.
+Create a new branch with a descriptive name for your contribution.
 
-| Skill | Quando usar |
-|---|---|
-| `flutter-clean-architecture` | criar ou mover uma feature, ligar DI |
-| `flutter-bloc-state` | escrever um Bloc, evento ou estado |
-| `dart-result-and-models` | usecases, repositórios, modelos e JSON |
-| `flutter-ui-constants` | telas e widgets (textos, cores, espaçamentos, assets) |
-| `flutter-testing-conventions` | escrever ou corrigir testes |
-| `flutter-offline-first` | persistência local e sync (adicione sembast/sqflite antes) |
-| `git-commit-conventions` | commits (Conventional, em português, sem trailer de IA) |
-| `check-layers` | conferir as fronteiras entre camadas |
-| `audit-golden-rules` | conferir as regras que o analyzer não pega |
+```bash
+git checkout -b my-feature
+```
 
-O `CLAUDE.md` traz as regras de ouro e o passo a passo, e o `AGENTS.md` é um
-resumo para outras ferramentas.
+#### Step 3
 
-## Próximos componentes
+Implement your modifications or additions. The rules of the code are in
+[CLAUDE.md](CLAUDE.md); the pending design-system work, in
+[design-system-backlog.md](docs/design-system-backlog.md).
 
-O que o design system ainda tem e não virou widget fica em
-[`docs/design-system-backlog.md`](docs/design-system-backlog.md), com a
-prioridade de cada item.
+#### Step 4
 
-## Licenças
+Perform the necessary checks to ensure that your changes work properly.
 
-A fonte Inter está sob a SIL Open Font License (`assets/fonts/OFL.txt`).
+```bash
+bash scripts/analyze.sh
+bash scripts/test.sh
+python3 .claude/skills/check-layers/scripts/check_layers.py
+python3 .claude/skills/audit-golden-rules/scripts/audit_rules.py
+```
+
+#### Step 5
+
+Commit your changes and push them to your repository. Messages are in
+Portuguese, in the format `tipo(escopo): mensagem`, with one of the types
+`feat`, `fix`, `chore`, `docs`, `refactor`, `perf`, `test` or `build`, and no
+co-author line.
+
+```bash
+git config core.hooksPath .githooks
+git commit -m "feat(auth): adiciona recuperação de senha"
+```
+
+#### Step 6
+
+Open a pull request against this repository, describing your changes and providing additional information if needed.
+
+After your pull request is merged, you can delete your feature branch.
+
+## Executing Project
+
+Before running, you need [Git](https://git-scm.com),
+[Flutter](https://flutter.dev/) 3.47 or later (stable, with Dart 3.13, as
+required by `pubspec.yaml`) and Python 3.9+ for the checks and the commit hook.
+Building for iOS also needs [Xcode](https://developer.apple.com/xcode/) (iOS 13.0
+or later); Android uses Flutter's default minimum SDK.
+
+```bash
+# Cloning the repository
+$ git clone https://github.com/Anderson-Andre-P/flutter_app_template.git
+
+# Accessing the project directory
+$ cd flutter_app_template
+
+# Installing the dependencies
+$ flutter pub get
+
+# Optional configuration (API_BASE_URL, SENTRY_DSN)
+$ cp .env.example.json .env.json
+
+# Running the project (extra arguments go to flutter run, e.g. -d <device>)
+$ bash scripts/run.sh
+
+# Checking and testing
+$ bash scripts/analyze.sh
+$ bash scripts/test.sh
+```
+
+Any e-mail and a password of 8 or more characters sign in, because the
+authentication is fake.
+
+### Building
+
+`scripts/build.sh` builds a release artefact and reads `.env.json` when it
+exists. Extra arguments go straight to `flutter build`.
+
+```bash
+$ bash scripts/build.sh apk
+$ bash scripts/build.sh appbundle
+$ bash scripts/build.sh ipa
+```
+
+Without the script, pass the configuration yourself:
+
+```bash
+$ flutter run --dart-define-from-file=.env.json
+$ flutter run --dart-define=API_BASE_URL=https://api.yourapp.com
+```
+
+## Contact
+
+If you have any questions or suggestions about the project, open an
+[issue](https://github.com/Anderson-Andre-P/flutter_app_template/issues) or get in touch. Thank you for your
+interest and support for the project!
+
+- [LinkedIn](https://www.linkedin.com/in/anderson-andre-pereira/)
+
+## License
+
+This project is licensed under the MIT License. Be sure to read the
+[LICENSE](LICENSE.md) file for more details. The Inter font is under the
+[SIL Open Font License](assets/fonts/OFL.txt).
+
+<a href="#top">Back to top</a>
