@@ -30,6 +30,7 @@ because they must hold even when a skill is not loaded.
 | writing a Bloc, event or state | `flutter-bloc-state` |
 | overlapping events (search as you type, debounce, double submit, polling) or heavy work that freezes the UI | `flutter-concurrency` |
 | writing a usecase, repository, entity, model or JSON mapping, or handling decimals | `dart-result-and-models` |
+| choosing `T` vs `T?`, writing or reviewing a `!`, `late`, `?? ''` or `as T` | `dart-null-safety` |
 | adding local persistence, an outbox or sync (adds sembast/sqflite first) | `flutter-offline-first` |
 | writing a screen or widget (strings, colours, spacing, assets) | `flutter-ui-constants` |
 | making a screen or widget accessible (screen reader, tap targets, text scale, contrast) or auditing it | `flutter-accessibility` |
