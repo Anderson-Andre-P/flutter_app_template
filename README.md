@@ -381,6 +381,7 @@ rules and `AGENTS.md` is a short version for other tools.
 | `flutter-clean-architecture` | Creating or moving a feature, wiring DI |
 | `flutter-bloc-state` | Writing a Bloc, event or state |
 | `flutter-concurrency` | Debounce, stale replies, double submit, polling and isolates |
+| `flutter-lifecycle` | Screen visibility, background/foreground, killed process, permissions, back button |
 | `dart-result-and-models` | Usecases, repositories, models and JSON |
 | `dart-null-safety` | When to use `?`, `!`, `late` and `??`, and when to use neither |
 | `flutter-ui-constants` | Screens and widgets (strings, colours, spacing, assets) |

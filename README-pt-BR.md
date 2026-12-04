@@ -382,6 +382,7 @@ regras de ouro e o `AGENTS.md` é uma versão curta para outras ferramentas.
 | `flutter-clean-architecture` | Criar ou mover uma feature, ligar a DI |
 | `flutter-bloc-state` | Escrever um Bloc, evento ou estado |
 | `flutter-concurrency` | Debounce, resposta atrasada, envio duplo, polling e isolates |
+| `flutter-lifecycle` | Visibilidade da tela, segundo plano, processo encerrado, permissões, botão voltar |
 | `dart-result-and-models` | Usecases, repositórios, modelos e JSON |
 | `dart-null-safety` | Quando usar `?`, `!`, `late` e `??`, e quando não usar nenhum |
 | `flutter-ui-constants` | Telas e widgets (textos, cores, espaçamentos, assets) |
