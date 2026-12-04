@@ -29,6 +29,7 @@ because they must hold even when a skill is not loaded.
 | creating or moving a feature, adding a file, wiring DI | `flutter-clean-architecture`, then `check-layers` |
 | writing a Bloc, event or state | `flutter-bloc-state` |
 | overlapping events (search as you type, debounce, double submit, polling) or heavy work that freezes the UI | `flutter-concurrency` |
+| work that must pause/resume as a screen is seen, app background/foreground, drafts that survive the process being killed, permissions changed in settings, back button | `flutter-lifecycle` |
 | writing a usecase, repository, entity, model or JSON mapping, or handling decimals | `dart-result-and-models` |
 | choosing `T` vs `T?`, writing or reviewing a `!`, `late`, `?? ''` or `as T` | `dart-null-safety` |
 | adding local persistence, an outbox or sync (adds sembast/sqflite first) | `flutter-offline-first` |
