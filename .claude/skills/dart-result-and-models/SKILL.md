@@ -2,7 +2,7 @@
 name: dart-result-and-models
 description: Error handling and data modelling conventions for Dart/Flutter Clean Architecture — usecases return a sealed Result and never throw, repositories map typed exceptions to Failures, entities versus data models, hand-written fromJson/toJson (no json_serializable or generated files), and decimal quantities that must keep their precision. Use when writing a usecase, repository implementation, datasource, entity, model or JSON mapping, deciding how an error reaches the UI, parsing a server payload, or storing money, quantities or other decimal readings.
 metadata:
-  version: "1.0"
+  version: "1.1"
   scope: portable
 ---
 
@@ -12,8 +12,8 @@ metadata:
 
 - A **usecase never throws.** It implements `UseCase<T, Params>` and returns `Future<Result<T>>`. It is invoked like a function: `await someUseCase(params)`; one without input takes `NoParams`.
 - `Result` is `sealed`: `Success(value)` or `ResultFailure(failure)`. Consume it with an exhaustive `switch` (no `default`) or `fold` / `map`.
-- **Datasources and repositories throw typed exceptions** (`NetworkUnavailableException`, `UnauthorizedException`, `ServerException`, `ResponseParseException`, `StorageException`, … all under one `AppException` base).
-- The **repository implementation catches** those exceptions and maps them to a user-facing `Failure` through one function (`failureFrom(AppException)`). Every repository funnels its `catch` through it; none invents its own mapping.
+- **Datasources and repositories throw typed exceptions**, all under one `AppException` base (`core/error/app_exception.dart`): `NetworkException` (no connection, timeout), `ServerException(statusCode:)` (non-2xx), `UnauthorizedException` (401), `StorageException`, or the base `AppException(message)` for anything else. A repository interface returns the plain value (`Future<User>`), not a `Result`.
+- The **usecase catches** and maps through the one function `mapExceptionToFailure` (`core/error/failure_mapper.dart`): `try { return Success(await _repository.x()); } catch (e) { return ResultFailure(mapExceptionToFailure(e)); }`. The catch is deliberately broad — a `TypeError` from a bad payload must also come back as a `Failure`, never escape — and unknown errors map to `UnexpectedFailure`. Input checks return `ResultFailure(ValidationFailure(message))` before calling the repository. No usecase or repository invents its own mapping.
 - The Bloc folds the `Result` into a state; widgets never see an exception.
 
 Skeleton and a worked example: [references/result-example.md](references/result-example.md).
@@ -32,7 +32,20 @@ Only `data/` code constructs or references a model. A model extends or wraps its
 
 `fromJson` / `toJson` are **written by hand**, matching the shape the reference client and the backend actually use — keys, nesting, envelope, casing, null handling. Never `@JsonSerializable`, `@JsonKey`, `json_annotation` or `*.g.dart` / `*.freezed.dart` files (`audit-golden-rules` flags them).
 
-- Parse defensively: a malformed item must not break a whole list; a missing optional key is `null`, not a crash. Throw `ResponseParseException` only when the payload as a whole is unusable.
+- Parse defensively: a malformed item must not break a whole list; a missing optional key is `null`, not a crash. Throw an `AppException` (it maps to `UnexpectedFailure`) only when the payload as a whole is unusable; add a dedicated subtype to `core/error` and to `mapExceptionToFailure` only if the UI must tell it apart.
+- **Read a key that may be missing or null with an index and a nullable cast**: `json['nickname'] as String?` (missing → `null`), `switch (json['birth_date']) { final String s => DateTime.tryParse(s), _ => null }`. **Never use a map pattern for optional keys**: `{'city': final String? city}` does *not* match when `city` is absent — a nullable type in the pattern only accepts a present `null`, so the payload falls through to the error branch. Map patterns are for keys the contract guarantees.
+
+  ```dart
+  // address may be null or absent; inside it, city and state may be absent.
+  static Address? _address(Object? json) => switch (json) {
+    null => null,
+    final Map<String, dynamic> map => Address(
+      city: map['city'] as String?,
+      state: map['state'] as String?,
+    ),
+    _ => throw const AppException('address is not an object'),
+  };
+  ```
 - Keep the contract's source of truth explicit (the working reference client or the agreed API doc), and remove a modelled key that has no counterpart there.
 - Test every model with a real payload fixture and a malformed one.
 
