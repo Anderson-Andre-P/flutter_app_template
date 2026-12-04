@@ -68,8 +68,9 @@ added there, with its test.
   a field that `close()` cancels.
 - **Polling stops when nobody looks.** "While the screen is open" means the
   page's `BlocProvider` owns the Bloc, so `close()` stops the timer. To also
-  pause in the background, the page listens with `AppLifecycleListener` and
-  adds pause and resume events.
+  pause while the page is not seen (app in the background, a page pushed on
+  top, another tab selected), wrap it in `AppVisibilityListener` and add
+  pause and resume events — see `flutter-lifecycle`.
 - **Durations are named.** Debounce and refresh intervals go in
   `AppDurations` (add `searchDebounce`, `catalogRefresh`, … when the first
   one is needed) and reach the Bloc as a constructor parameter with that
