@@ -31,6 +31,7 @@ because they must hold even when a skill is not loaded.
 | writing a usecase, repository, entity, model or JSON mapping, or handling decimals | `dart-result-and-models` |
 | adding local persistence, an outbox or sync (adds sembast/sqflite first) | `flutter-offline-first` |
 | writing a screen or widget (strings, colours, spacing, assets) | `flutter-ui-constants` |
+| making a screen or widget accessible (screen reader, tap targets, text scale, contrast) or auditing it | `flutter-accessibility` |
 | writing or fixing a test | `flutter-testing-conventions` |
 | starting a new app from this template (rename, remove examples) | `new-app-bootstrap` |
 | committing | `git-commit-conventions` |
