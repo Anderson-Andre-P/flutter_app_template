@@ -124,7 +124,7 @@ Known debt, do not copy: `package_info_plus` is called directly in
 4. Interface (if new) → adapter → DI → usecase/Bloc use the interface.
 5. Tests: adapter test with the package faked/mocked (mocktail), usecase and
    Bloc tests against the interface only.
-6. Optional guard — confine the import to its adapter in
+6. Guard — confine the import to its adapter in
    `.claude/skill-config/audit-golden-rules.json` (rel paths are from `lib/`;
    the match is a substring of the import URI):
    ```json
@@ -132,7 +132,10 @@ Known debt, do not copy: `package_info_plus` is called directly in
    "allow": [{"rule": "no-forbidden-import", "file": "core/<area>/<adapter>.dart",
               "contains": "package:<pkg>/", "reason": "the <pkg> adapter"}]
    ```
-   (add a second `allow` for `core/di/` if DI imports it). Ask before editing it.
+   (add a second `allow` for `core/di/injection_container.dart` if DI builds
+   it). The packages already isolated — `http`, `shared_preferences`,
+   `flutter_secure_storage`, `logger`, `sentry_flutter` — are guarded this
+   way; a new infrastructure package joins the list in the same change.
 7. Verify (below), update README "Technologies" lists (`README.md`,
    `README-pt-BR.md`) when the human agrees.
 
