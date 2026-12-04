@@ -38,13 +38,11 @@ on<CatalogQueryChanged>(
 on<CatalogRefreshTicked>(_onRefresh, transformer: droppable());
 ```
 
-The transformers are [assets/event_transformers.dart](assets/event_transformers.dart)
-(pure Dart over `package:flutter_bloc`, no extra dependency) with their
-tests in [assets/event_transformers_test.dart](assets/event_transformers_test.dart).
-The first feature that needs one copies the file to
-`lib/core/bloc/event_transformers.dart` and the test to
-`test/core/bloc/event_transformers_test.dart`. Every later Bloc imports that
-file: never re-implement one inside a Bloc.
+The transformers live in `lib/core/bloc/event_transformers.dart` (pure Dart
+over `package:flutter_bloc`, no extra dependency), tested in
+`test/core/bloc/event_transformers_test.dart`. A Bloc imports that file;
+never re-implement one inside a Bloc. A missing shape (e.g. throttle) is
+added there, with its test.
 
 - **A transformer works per event type.** Two event types that race (a
   search and a refresh of the same list) either share one event class with
