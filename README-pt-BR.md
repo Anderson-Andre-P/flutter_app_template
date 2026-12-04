@@ -386,6 +386,7 @@ regras de ouro e o `AGENTS.md` é uma versão curta para outras ferramentas.
 | `flutter-ui-constants` | Telas e widgets (textos, cores, espaçamentos, assets) |
 | `flutter-accessibility` | Leitor de tela, áreas de toque, texto a 200% e contraste, com os testes |
 | `flutter-testing-conventions` | Escrever ou corrigir testes |
+| `flutter-dart-style` | Revisão de código: nomes, erros e logs, switch, higiene de widgets |
 | `flutter-offline-first` | Persistência local e sync (adicione sembast/sqflite antes) |
 | `git-commit-conventions` | Commits (Conventional, em português, sem trailer de IA) |
 | `check-layers` | Conferir as fronteiras entre camadas |

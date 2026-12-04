@@ -385,6 +385,7 @@ rules and `AGENTS.md` is a short version for other tools.
 | `flutter-ui-constants` | Screens and widgets (strings, colours, spacing, assets) |
 | `flutter-accessibility` | Screen reader, tap targets, 200% text and contrast, with their tests |
 | `flutter-testing-conventions` | Writing or fixing tests |
+| `flutter-dart-style` | Code review: naming, errors and logs, switch, widget hygiene |
 | `flutter-offline-first` | Local persistence and sync (add sembast/sqflite first) |
 | `git-commit-conventions` | Commits (Conventional, in Portuguese, no AI trailer) |
 | `check-layers` | Checking the boundaries between layers |
