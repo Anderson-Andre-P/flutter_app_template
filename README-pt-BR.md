@@ -305,7 +305,17 @@ features.
    `_openDemo`, `transferDone`) e os caminhos de exemplo em `app_routes.dart`.
 4. Troque o conteúdo de `HomePage` e apague `home_demo.dart`.
 
-**Criando uma feature.**
+**Criando uma feature.** A skill `new-feature-scaffold` gera a fatia inteira
+(entidade, repositório, usecase, model, repositório fake, Bloc, página,
+strings e testes em todas as camadas), registra no DI e adiciona o caminho
+em `AppRoutes`:
+
+```bash
+python3 .claude/skills/new-feature-scaffold/scripts/scaffold.py --feature pets --entity Pet \
+  --title "Meus pets" --path /inicio/pets --field name:String --field species:String --apply
+```
+
+Ela imprime o `GoRoute` para adicionar em `app_router.dart`. À mão:
 
 1. Crie `lib/features/<feature>/{domain,data,application,presentation}`.
 2. Registre as dependências em `<feature>_feature.dart` e chame essa função

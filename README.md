@@ -304,7 +304,17 @@ importing features.
    `_openDemo`, `transferDone`) and the example paths in `app_routes.dart`.
 4. Replace the content of `HomePage` and delete `home_demo.dart`.
 
-**Adding a feature.**
+**Adding a feature.** The `new-feature-scaffold` skill generates the whole
+slice (entity, repository, usecase, model, fake repository, Bloc, page,
+strings and tests in every layer), registers it in DI and adds the path to
+`AppRoutes`:
+
+```bash
+python3 .claude/skills/new-feature-scaffold/scripts/scaffold.py --feature pets --entity Pet \
+  --title "Meus pets" --path /inicio/pets --field name:String --field species:String --apply
+```
+
+It prints the `GoRoute` to add to `app_router.dart`. By hand:
 
 1. Create `lib/features/<feature>/{domain,data,application,presentation}`.
 2. Register its dependencies in `<feature>_feature.dart` and call that function
