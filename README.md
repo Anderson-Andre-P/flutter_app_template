@@ -264,7 +264,16 @@ importing features.
 2. Run `flutter pub get`.
 3. Rename the app. The template uses the Dart package `flutter_app_template`,
    the application id and bundle id `com.example.app_template`, and the
-   display name `App Template`.
+   display name `App Template`. The quickest way is the script of the
+   `new-app-bootstrap` skill, which also covers what the commands below miss
+   (`CFBundleName`, `MainActivity.kt` and the `PackageInfo` mocks in tests):
+
+   ```bash
+   python3 .claude/skills/new-app-bootstrap/scripts/bootstrap.py rename --name "Your App" --app-id com.yourcompany.yourapp --apply
+   python3 .claude/skills/new-app-bootstrap/scripts/bootstrap.py check   # what is left from the template
+   ```
+
+   By hand:
 
    ```bash
    # Android application id and iOS bundle id (change_app_package_name is a dev dependency)
