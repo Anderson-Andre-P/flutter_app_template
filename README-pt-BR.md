@@ -389,6 +389,7 @@ regras de ouro e o `AGENTS.md` é uma versão curta para outras ferramentas.
 | `flutter-testing-conventions` | Escrever ou corrigir testes |
 | `flutter-dart-style` | Revisão de código: nomes, erros e logs, switch, higiene de widgets |
 | `flutter-offline-first` | Persistência local e sync (adicione sembast/sqflite antes) |
+| `flutter-packages` | Adicionar, trocar, remover ou atualizar um pacote |
 | `git-commit-conventions` | Commits (Conventional, em português, sem trailer de IA) |
 | `check-layers` | Conferir as fronteiras entre camadas |
 | `audit-golden-rules` | Conferir as regras que o analyzer não pega |

@@ -388,6 +388,7 @@ rules and `AGENTS.md` is a short version for other tools.
 | `flutter-testing-conventions` | Writing or fixing tests |
 | `flutter-dart-style` | Code review: naming, errors and logs, switch, widget hygiene |
 | `flutter-offline-first` | Local persistence and sync (add sembast/sqflite first) |
+| `flutter-packages` | Adding, swapping, removing or upgrading a package |
 | `git-commit-conventions` | Commits (Conventional, in Portuguese, no AI trailer) |
 | `check-layers` | Checking the boundaries between layers |
 | `audit-golden-rules` | Checking the rules the analyzer does not catch |
