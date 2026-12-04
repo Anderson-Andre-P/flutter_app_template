@@ -383,6 +383,7 @@ regras de ouro e o `AGENTS.md` é uma versão curta para outras ferramentas.
 | `flutter-bloc-state` | Escrever um Bloc, evento ou estado |
 | `dart-result-and-models` | Usecases, repositórios, modelos e JSON |
 | `flutter-ui-constants` | Telas e widgets (textos, cores, espaçamentos, assets) |
+| `flutter-accessibility` | Leitor de tela, áreas de toque, texto a 200% e contraste, com os testes |
 | `flutter-testing-conventions` | Escrever ou corrigir testes |
 | `flutter-offline-first` | Persistência local e sync (adicione sembast/sqflite antes) |
 | `git-commit-conventions` | Commits (Conventional, em português, sem trailer de IA) |
