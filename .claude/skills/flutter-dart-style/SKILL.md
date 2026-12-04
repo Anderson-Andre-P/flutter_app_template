@@ -42,7 +42,10 @@ vanish, shapes that will break on the next change.
 ## Errors and logs
 
 - **Catch the type you can act on**: `on AppException catch (e, s)`. A bare
-  `catch (e)` also swallows `Error`s — bugs that should crash in debug.
+  `catch (e)` also swallows `Error`s — bugs that should crash in debug. The
+  one deliberate exception is the usecase boundary, which catches everything
+  and returns `ResultFailure(mapExceptionToFailure(e))` (see
+  `dart-result-and-models`); anywhere else a bare catch is a finding.
 - **Keep the stack trace**: `catch (e, s)` and pass `s` on — to
   `AppException(…, cause: e, stackTrace: s)` across a layer, to the logger
   when logging. `rethrow` when you only observe.
