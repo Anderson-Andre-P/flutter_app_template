@@ -25,6 +25,7 @@ because they must hold even when a skill is not loaded.
 
 | When you are… | Use the skill |
 |---|---|
+| creating a new feature (generates the slice, DI and route) | `new-feature-scaffold`, then `check-layers` |
 | creating or moving a feature, adding a file, wiring DI | `flutter-clean-architecture`, then `check-layers` |
 | writing a Bloc, event or state | `flutter-bloc-state` |
 | writing a usecase, repository, entity, model or JSON mapping, or handling decimals | `dart-result-and-models` |
