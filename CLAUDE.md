@@ -31,6 +31,7 @@ because they must hold even when a skill is not loaded.
 | adding local persistence, an outbox or sync (adds sembast/sqflite first) | `flutter-offline-first` |
 | writing a screen or widget (strings, colours, spacing, assets) | `flutter-ui-constants` |
 | writing or fixing a test | `flutter-testing-conventions` |
+| starting a new app from this template (rename, remove examples) | `new-app-bootstrap` |
 | committing | `git-commit-conventions` |
 | before handing work back | `check-layers` + `audit-golden-rules` (python3 scripts; baselines in `.claude/skill-config/`) |
 
