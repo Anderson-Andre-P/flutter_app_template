@@ -29,7 +29,7 @@ default when unanswered:
 
 | Ask | Blocks? | Default / why |
 |---|---|---|
-| **Application / bundle id** (`com.company.app`) | Yes | Never invent the company part: the id is permanent once the app is in a store. Lowercase, no hyphens. |
+| **Application / bundle id** | Yes | Load `app-package-name` first: it is the first decision of a new app. No company yet: propose `app.<appname>`, never a personal name; never invent a company part. Permanent once the app is in a store. |
 | **Display name** | Yes, unless given | Launcher label, `App.title`, `CFBundleDisplayName`. |
 | **Dart package** | No | Derived from the name (`Agenda Pet` → `agenda_pet`). |
 | **`pubspec.yaml` `description:`** (pt-BR) | No | One line describing the app. |
