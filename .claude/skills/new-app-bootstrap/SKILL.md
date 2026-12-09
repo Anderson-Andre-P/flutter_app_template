@@ -76,7 +76,9 @@ One commit, because these only compile together:
 7. `grep -rn "examples\|HomeDemo\|home_demo\|transferDone\|ExamplesStrings" lib test` is empty.
 
 Load `flutter-clean-architecture`, `flutter-ui-constants` and
-`flutter-testing-conventions` for this step.
+`flutter-testing-conventions` for this step. After it, `project-architecture`
+is the reference for how features are built: run its `check_paths.py` to
+confirm it still points only at files that exist.
 
 ## 4. Docs and agent files
 
