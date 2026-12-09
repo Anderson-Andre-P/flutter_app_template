@@ -42,6 +42,7 @@ because they must hold even when a skill is not loaded.
 | setting the launcher icon of a new app (before feature work) | `app-launcher-icon` |
 | adding, swapping, removing or upgrading a package (pubspec) | `flutter-packages` |
 | writing or editing a Markdown file (no hard-wrapped paragraphs, Mermaid diagrams) | `markdown-writing` |
+| preparing a release, bumping the version, writing `CHANGELOG.md` | `changelog-and-versioning` |
 | committing | `git-commit-conventions`, plus `atomic-commits` to split the work (1–5 files per commit) |
 | before handing work back | `check-layers` + `audit-golden-rules` (python3 scripts; baselines in `.claude/skill-config/`) |
 
