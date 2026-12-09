@@ -1,6 +1,6 @@
 # Commits
 
-Format `tipo(escopo): mensagem curta` — Conventional, **Portuguese**,
+Format `type(scope): short message` — Conventional, **English**,
 imperative. The full conventions, cadence and policy switches are in the skill
 **`git-commit-conventions`** (`.claude/skills/git-commit-conventions/`); this
 project's values are in `.claude/skill-config/git-commit-conventions.json`.
