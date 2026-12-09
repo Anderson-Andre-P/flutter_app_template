@@ -39,7 +39,7 @@ because they must hold even when a skill is not loaded.
 | reviewing a diff or PR for Dart quality (naming, errors and logs, switch, widget hygiene) | `flutter-dart-style` |
 | starting a new app from this template (rename, remove examples) | `new-app-bootstrap` |
 | adding, swapping, removing or upgrading a package (pubspec) | `flutter-packages` |
-| committing | `git-commit-conventions` |
+| committing | `git-commit-conventions`, plus `atomic-commits` to split the work (1–5 files per commit) |
 | before handing work back | `check-layers` + `audit-golden-rules` (python3 scripts; baselines in `.claude/skill-config/`) |
 
 ## Golden rules
