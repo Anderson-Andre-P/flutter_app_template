@@ -391,7 +391,15 @@ regras de ouro e o `AGENTS.md` é uma versão curta para outras ferramentas.
 | `flutter-dart-style` | Revisão de código: nomes, erros e logs, switch, higiene de widgets |
 | `flutter-offline-first` | Persistência local e sync (adicione sembast/sqflite antes) |
 | `flutter-packages` | Adicionar, trocar, remover ou atualizar um pacote |
-| `git-commit-conventions` | Commits (Conventional, em português, sem trailer de IA) |
+| `git-commit-conventions` | Commits (Conventional, em inglês, sem trailer de IA) |
+| `new-feature-scaffold` | Criar uma feature: gera a fatia, a DI e a rota |
+| `project-architecture` | Onde cada código fica e como se escreve lista, detalhe e formulário, mesmo depois de apagar os exemplos |
+| `new-app-bootstrap` | Transformar o template em um app novo: renomear e remover os exemplos |
+| `app-package-name` | Escolher o application id e o package name de um app novo |
+| `app-launcher-icon` | Trocar o ícone de lançamento padrão antes de desenvolver |
+| `markdown-writing` | Escrever Markdown: sem quebrar parágrafos, diagramas Mermaid |
+| `atomic-commits` | Dividir o trabalho em commits pequenos (1 a 5 arquivos cada) |
+| `changelog-and-versioning` | Versionamento semântico, `CHANGELOG.md` e o commit de release |
 | `check-layers` | Conferir as fronteiras entre camadas |
 | `audit-golden-rules` | Conferir as regras que o analyzer não pega |
 
