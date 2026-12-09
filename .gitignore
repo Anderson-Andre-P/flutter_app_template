@@ -45,3 +45,6 @@ app.*.map.json
 # Local-only construction docs and agent scratch
 docs/superpowers/
 .superpowers/
+
+# FVM: the SDK link and cache are local; .fvmrc is versioned
+.fvm/
