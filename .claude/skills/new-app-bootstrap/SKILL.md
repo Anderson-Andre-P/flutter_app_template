@@ -118,7 +118,7 @@ iOS fails to build:
 | Release signed with the debug key | Create an upload keystore and `signingConfigs.release` |
 | `.env.json` missing | `cp .env.example.json .env.json`, fill values (git-ignored) |
 | Commit hook off | `git config core.hooksPath .githooks` (you may run this one) |
-| Launcher icon | A 1024×1024 PNG, then a `flutter_launcher_icons` config |
+| Launcher icon | Load `app-launcher-icon`: a 1024×1024 PNG from the owner before feature work |
 | Brand | Replace `AppColors.light` / `AppColors.dark` |
 
 ## Common mistakes
