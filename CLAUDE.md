@@ -25,6 +25,7 @@ because they must hold even when a skill is not loaded.
 
 | When you are… | Use the skill |
 |---|---|
+| starting a task and needing the project map, or how a list, detail or form is built (works after the examples are deleted) | `project-architecture` |
 | creating a new feature (generates the slice, DI and route) | `new-feature-scaffold`, then `check-layers` |
 | creating or moving a feature, adding a file, wiring DI | `flutter-clean-architecture`, then `check-layers` |
 | writing a Bloc, event or state | `flutter-bloc-state` |
