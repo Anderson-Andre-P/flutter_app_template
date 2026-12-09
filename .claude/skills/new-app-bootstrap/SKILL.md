@@ -87,6 +87,9 @@ confirm it still points only at files that exist.
   removed.
 - `docs/design-system-backlog.md` step 4 points at `lib/features/examples`:
   change it to "a screen of the app" when the examples are gone.
+- `CHANGELOG.md` holds the template's history: reset it to an empty
+  `[Unreleased]` and a first entry for the app, and set `version:` in
+  `pubspec.yaml` (see `changelog-and-versioning`).
 - README files: whatever the human chose in step 1. `LICENSE.md` holder: ask.
 
 ## 5. Verify, commit, hand back
