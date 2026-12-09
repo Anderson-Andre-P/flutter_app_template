@@ -391,6 +391,14 @@ rules and `AGENTS.md` is a short version for other tools.
 | `flutter-offline-first` | Local persistence and sync (add sembast/sqflite first) |
 | `flutter-packages` | Adding, swapping, removing or upgrading a package |
 | `git-commit-conventions` | Commits (Conventional, in English, no AI trailer) |
+| `new-feature-scaffold` | Creating a feature: generates the slice, DI and route |
+| `project-architecture` | Where code lives and how a list, detail or form is built, even after the examples are deleted |
+| `new-app-bootstrap` | Turning the template into a new app: rename and removing the examples |
+| `app-package-name` | Choosing the application id and package name of a new app |
+| `app-launcher-icon` | Replacing the default launcher icon before feature work |
+| `markdown-writing` | Writing Markdown: no hard-wrapped paragraphs, Mermaid diagrams |
+| `atomic-commits` | Splitting work into small commits (1 to 5 files each) |
+| `changelog-and-versioning` | Semantic versioning, `CHANGELOG.md` and the release commit |
 | `check-layers` | Checking the boundaries between layers |
 | `audit-golden-rules` | Checking the rules the analyzer does not catch |
 
