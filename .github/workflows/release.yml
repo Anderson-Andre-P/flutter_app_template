@@ -33,6 +33,13 @@ jobs:
         id: sdk
         run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
 
+      # The runner's default JDK is newer than the Gradle version of this
+      # project supports (Java 25 vs Gradle 8.14), so the JDK is pinned.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: ${{ steps.sdk.outputs.version }}
