@@ -417,7 +417,7 @@ requests para qualquer base que não seja `homolog`.
 - [x] Design system claro e escuro com todos os itens do backlog concluídos
 - [x] 91 arquivos de teste cobrindo core, features, navegação, widgets nos dois temas e as ferramentas
 - [x] Hook de mensagem de commit e proteções para agentes de IA
-- [ ] Integração contínua (ainda não há workflow do GitHub Actions)
+- [x] Integração contínua: formatação, análise, testes com cobertura, auditorias de camadas e regras, varredura de segredos e dependências (GitHub Actions)
 - [ ] Traduções além do pt-BR (o app suporta um único idioma)
 
 ## Tecnologias
