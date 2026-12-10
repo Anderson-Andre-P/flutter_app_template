@@ -1,0 +1,42 @@
+name: Feature request
+description: Suggest a new idea for the template.
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for using Flutter App Template!
+
+        Before filling the form, please search the [existing issues](https://github.com/Anderson-Andre-P/flutter_app_template/issues).
+
+        The template is the foundation every new app starts from, so it stays small: a feature that only one app needs belongs in that app, not here.
+  - type: textarea
+    attributes:
+      label: Use case
+      description: |
+        Please tell us the problem you are running into that led to you wanting a new feature.
+
+        Describe the alternative solutions you have considered. Is there a package on pub.dev that already solves this?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Proposal
+      description: |
+        Briefly but precisely describe what you would like the template to be able to do.
+
+        Consider attaching something showing what you are imagining: images, videos or code samples.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Does it need a new dependency?
+      description: |
+        If yes, name the package and why the SDK, a package already in `pubspec.yaml` or a small amount of own code is not enough.
+        A new dependency is only added with the maintainer's approval.
+  - type: checkboxes
+    attributes:
+      label: Fit with the template
+      options:
+        - label: It works in both themes (light and dark) and follows the design tokens.
+        - label: It keeps the layer boundaries (`domain`, `data`, `application`, `presentation`).
