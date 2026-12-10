@@ -400,6 +400,7 @@ regras de ouro e o `AGENTS.md` é uma versão curta para outras ferramentas.
 | `markdown-writing` | Escrever Markdown: sem quebrar parágrafos, diagramas Mermaid |
 | `atomic-commits` | Dividir o trabalho em commits pequenos (1 a 5 arquivos cada) |
 | `changelog-and-versioning` | Versionamento semântico, `CHANGELOG.md` e o commit de release |
+| `github-release` | Publicar uma tag e um GitHub Release com o APK para baixar |
 | `check-layers` | Conferir as fronteiras entre camadas |
 | `audit-golden-rules` | Conferir as regras que o analyzer não pega |
 
@@ -572,6 +573,19 @@ Sem o script, passe a configuração você mesmo:
 $ flutter run --dart-define-from-file=.env.json
 $ flutter run --dart-define=API_BASE_URL=https://api.seuapp.com
 ```
+
+### Releases
+
+Enviar uma tag como `v1.2.3` executa o `.github/workflows/release.yml`, que compila o APK Android e o publica como um GitHub Release com as notas do `CHANGELOG.md` e um `SHA256SUMS.txt`. Qualquer pessoa baixa e instala o app pela página de Releases, sem o código-fonte. Uma tag com sufixo (`v1.3.0-rc.1`) é publicada como pré-release.
+
+```bash
+# Depois do commit de release (veja a skill changelog-and-versioning)
+$ python3 .claude/skills/github-release/scripts/check_release.py 1.2.3
+$ git tag -a v1.2.3 -m "1.2.3"
+$ git push origin main v1.2.3
+```
+
+Sem os segredos de assinatura, o APK é assinado com a chave de debug e serve só para teste. Para uma distribuição real, adicione os segredos do repositório `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD` (detalhes na skill `github-release`). O iOS não é publicado assim: precisa do TestFlight ou da App Store.
 
 ## Contato
 
