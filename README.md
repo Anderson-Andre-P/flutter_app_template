@@ -416,7 +416,7 @@ commits with attribution trailers and pull requests into any base other than
 - [x] Light and dark design system with every item of the design-system backlog done
 - [x] 91 test files covering core, features, navigation, widgets in both themes and the tooling
 - [x] Commit message hook and AI agent guardrails
-- [ ] Continuous integration (there is no GitHub Actions workflow yet)
+- [x] Continuous integration: format, analyze, tests with coverage, layer and rule audits, secret and dependency scans (GitHub Actions)
 - [ ] Translations beyond pt-BR (the app supports a single locale)
 
 ## Technologies
