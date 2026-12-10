@@ -1,0 +1,204 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only: this workflow runs PR code (including from forks), so it must not
+# hold a write token. The sticky comment is posted by the separate "CI Comment"
+# workflow (workflow_run), which runs trusted code from the default branch.
+permissions:
+  contents: read
+
+# A new push to the same PR (or to main) aborts the in-flight run for that ref.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Format, Analyze, Test & Project rules
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash # pipefail, so `cmd | tee` reflects cmd's exit code
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+
+      # One source of truth for the SDK: .fvmrc (the same pin FVM uses locally).
+      - name: Read the pinned Flutter version
+        id: sdk
+        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ steps.sdk.outputs.version }}
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      # Each check runs to completion (continue-on-error) so the summary
+      # comment reports every gate, not just the first failure. The final step
+      # fails the job if any gate did not pass.
+
+      - name: Format check
+        id: format
+        continue-on-error: true
+        run: dart format --output=none --set-exit-if-changed lib test tool 2>&1 | tee format.log
+
+      - name: Analyze
+        id: analyze
+        continue-on-error: true
+        run: flutter analyze 2>&1 | tee analyze.log
+
+      - name: Test
+        id: test
+        continue-on-error: true
+        run: flutter test --coverage 2>&1 | tee test.log
+
+      - name: Layer boundaries (check-layers)
+        id: layers
+        continue-on-error: true
+        run: python3 .claude/skills/check-layers/scripts/check_layers.py 2>&1 | tee layers.log
+
+      - name: Golden rules (audit-golden-rules)
+        id: rules
+        continue-on-error: true
+        run: python3 .claude/skills/audit-golden-rules/scripts/audit_rules.py 2>&1 | tee rules.log
+
+      - name: Skills (validate + their unit tests)
+        id: skills
+        continue-on-error: true
+        run: |
+          python3 tool/validate_skills.py
+          for dir in tool .claude/skills/*/scripts; do
+            ls "$dir"/test_*.py > /dev/null 2>&1 || continue
+            python3 -m unittest discover -s "$dir" -p 'test_*.py'
+          done 2>&1 | tee skills.log
+
+      # Build the comment body and record the PR number into an artifact. The
+      # comment itself is posted by the CI Comment workflow (it has the write
+      # token this job deliberately lacks).
+      - name: Build summary comment
+        if: github.event_name == 'pull_request'
+        env:
+          FORMAT: ${{ steps.format.outcome }}
+          ANALYZE: ${{ steps.analyze.outcome }}
+          TEST: ${{ steps.test.outcome }}
+          LAYERS: ${{ steps.layers.outcome }}
+          RULES: ${{ steps.rules.outcome }}
+          SKILLS: ${{ steps.skills.outcome }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          icon() { [ "$1" = success ] && printf '✅ Passed' || printf '❌ Failed'; }
+          all_pass=true
+          for o in "$FORMAT" "$ANALYZE" "$TEST" "$LAYERS" "$RULES" "$SKILLS"; do
+            [ "$o" = success ] || all_pass=false
+          done
+
+          {
+            if $all_pass; then
+              echo "## 🟢 CI — all checks passed"
+            else
+              echo "## 🔴 CI — some checks failed"
+            fi
+            echo
+            echo "| Check | Result |"
+            echo "| :--- | :--- |"
+            echo "| \`dart format\` | $(icon "$FORMAT") |"
+            echo "| \`flutter analyze\` | $(icon "$ANALYZE") |"
+            echo "| \`flutter test\` | $(icon "$TEST") |"
+            echo "| \`check-layers\` | $(icon "$LAYERS") |"
+            echo "| \`audit-golden-rules\` | $(icon "$RULES") |"
+            echo "| skills (validate + tests) | $(icon "$SKILLS") |"
+            echo
+          } > comment.md
+
+          # Coverage is reported, not gated (no arbitrary threshold to break CI).
+          if [ -f coverage/lcov.info ]; then
+            COV=$(awk -F: '
+              /^LF:/ { tlf += substr($0,4) }
+              /^LH:/ { tlh += substr($0,4) }
+              END { if (tlf>0) printf "%.1f%%  (%d/%d lines)", 100*tlh/tlf, tlh, tlf; else printf "n/a" }
+            ' coverage/lcov.info)
+            printf '**Coverage:** %s\n\n' "$COV" >> comment.md
+          fi
+
+          append_log() {
+            if [ "$2" != success ] && [ -f "$3" ]; then
+              {
+                echo "<details><summary>📄 <code>$1</code> output</summary>"
+                echo
+                echo '```'
+                tail -c 8000 "$3"
+                echo '```'
+                echo "</details>"
+                echo
+              } >> comment.md
+            fi
+          }
+          append_log "dart format" "$FORMAT" format.log
+          append_log "flutter analyze" "$ANALYZE" analyze.log
+          append_log "flutter test" "$TEST" test.log
+          append_log "check-layers" "$LAYERS" layers.log
+          append_log "audit-golden-rules" "$RULES" rules.log
+          append_log "skills" "$SKILLS" skills.log
+
+          echo "_Updated for \`${GITHUB_SHA::7}\` · [view run](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})_" >> comment.md
+
+          printf '%s' "$PR_NUMBER" > number.txt
+
+      - name: Upload comment artifact
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: ci-comment
+          path: |
+            comment.md
+            number.txt
+          if-no-files-found: error
+
+      - name: Fail if any check failed
+        if: >-
+          steps.format.outcome != 'success' ||
+          steps.analyze.outcome != 'success' ||
+          steps.test.outcome != 'success' ||
+          steps.layers.outcome != 'success' ||
+          steps.rules.outcome != 'success' ||
+          steps.skills.outcome != 'success'
+        run: |
+          echo "One or more checks failed — see the job logs / PR comment."
+          exit 1
+
+  # Secret scan: fails the job if a credential, key or token is committed.
+  # Read-only token only (job summary, no PR comment), so fork PRs are safe.
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          fetch-depth: 0 # gitleaks diffs the PR's commits, so it needs the history
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Dependency vulnerability gate: scans pubspec.lock and fails on a known
+  # vulnerability. The standalone action is used on purpose (not the reusable
+  # workflow): it only needs `contents: read`, so it also works on fork PRs.
+  osv-scan:
+    name: OSV-Scanner (dependency vulnerabilities)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+      - name: Scan pubspec.lock for known vulnerabilities
+        uses: google/osv-scanner-action/osv-scanner-action@9a498708959aeaef5ef730655706c5a1df1edbc2 # v2.3.8
+        with:
+          scan-args: |-
+            --lockfile=./pubspec.lock
