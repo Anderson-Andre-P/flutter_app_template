@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: I want help writing my application
+    url: https://stackoverflow.com/questions/tagged/flutter?sort=frequent
+    about: Ask how to achieve a particular effect in Flutter or how to use a particular API. Issues here are for the template itself.
+  - name: Flutter documentation
+    url: https://docs.flutter.dev/
+    about: Check the official documentation before opening an issue about Flutter behaviour.
