@@ -18,27 +18,27 @@ dependencies:
   equatable: ^3.0.0
   flutter_bloc: ^9.1.1
   get_it: ^9.2.1
-  go_router: ^17.5.0
+  go_router: ^18.2.0
 
   # Rede
   connectivity_plus: ^7.0.0
   http: ^1.4.0
 
   # Storage
-  flutter_secure_storage: ^10.3.1
+  flutter_secure_storage: ^11.2.0
   shared_preferences: ^2.5.3
 
   # Plataforma
   device_info_plus: ^13.1.0
   package_info_plus: ^10.1.0
-  permission_handler: ^12.0.1
+  permission_handler: ^13.1.1
   url_launcher: ^6.3.2
 
   # UI
-  cached_network_image: ^3.4.1
+  cached_network_image: ^4.1.1
   flutter_screenutil_plus: ^2.0.0
-  flutter_svg: ^2.1.0
-  google_fonts: ^8.2.1
+  flutter_svg: ^2.5.1
+  google_fonts: ^9.0.0
   intl: ^0.20.2
 
   # Observabilidade
