@@ -1,0 +1,129 @@
+name: Report a bug
+description: |
+  Something in the template is broken: a screen crashes or throws, a widget looks
+  wrong, a script or check fails, or the CI or release workflow misbehaves.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for using Flutter App Template!
+
+        Before filling the form, please:
+        - Search the [existing issues](https://github.com/Anderson-Andre-P/flutter_app_template/issues)
+        - Check that the problem is in the template and not in your own app code
+        - Read the [guide to filing a bug](https://docs.flutter.dev/resources/bug-reports) if the problem is in Flutter itself
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the template is affected?
+      options:
+        - Core (DI, errors, network, storage, session)
+        - Design system (widgets, theme, tokens)
+        - Navigation and auth (router, redirect, sign in or up)
+        - Example screens
+        - Scripts, checks and AI skills
+        - CI or release workflow
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      description: Please tell us exactly how to reproduce the problem you are running into.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Expected results
+      description: Please tell us what is expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Actual results
+      description: Please tell us what is actually happening.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Code sample
+      description: |
+        The smallest change to the template that shows the problem: the files you touched
+        or a link to a public repository or branch. Without it we will unlikely be able to
+        progress on the issue.
+
+        Note: Please do not upload screenshots of text. Use code blocks instead.
+      value: |
+        <details open><summary>Code sample</summary>
+
+        ```dart
+        [Paste your code here]
+        ```
+
+        </details>
+  - type: textarea
+    attributes:
+      label: Screenshots or video
+      description: |
+        For a visual problem, show it in both themes (light and dark).
+      value: |
+        <details open>
+        <summary>Screenshots / Video demonstration</summary>
+
+        [Upload media here]
+
+        </details>
+  - type: dropdown
+    id: target_platforms
+    attributes:
+      label: What target platforms are you seeing this bug on?
+      multiple: true
+      options:
+        - Android
+        - iOS
+        - Not applicable (scripts, CI or docs)
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Template version
+      description: The release tag or commit hash you started from, for example `v0.1.0`.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Logs
+      description: |
+        Include the full logs of the commands you are running between the lines with the backticks below.
+        For `bash scripts/analyze.sh`, `bash scripts/test.sh` or a failing workflow, paste the failing part.
+        For a `flutter` command, add `--verbose`.
+
+        Note: Please do not upload screenshots of text. Use code blocks or a `txt` file instead.
+      value: |
+        <details open><summary>Logs</summary>
+
+        ```console
+        [Paste your logs here]
+        ```
+
+        </details>
+  - type: textarea
+    attributes:
+      label: Flutter Doctor output
+      description: |
+        Please provide the full output of running `flutter doctor -v`.
+      value: |
+        <details open><summary>Doctor output</summary>
+
+        ```console
+        [Paste your output here]
+        ```
+
+        </details>
+    validations:
+      required: true
