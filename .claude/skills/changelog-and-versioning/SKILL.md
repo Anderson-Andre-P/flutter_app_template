@@ -65,7 +65,7 @@ Run `python3 .claude/skills/changelog-and-versioning/scripts/suggest_release.py`
 3. Edit `CHANGELOG.md`: move `[Unreleased]` items under the new `## [x.y.z] - date`, add the drafted entries (rewritten for users), leave an empty `[Unreleased]`.
 4. Edit `pubspec.yaml`: `version: x.y.z+BUILD` (BUILD = last sent + 1).
 5. One commit with exactly those two files: `chore(release): x.y.z`.
-6. **Hand the tag to the owner**: `git tag -a vX.Y.Z -m "X.Y.Z"` and the push are theirs (localOnly). Tags are `v` + the version without the build number.
+6. **Hand the tag to the owner**: validate with `github-release` (`check_release.py`), which prints the `git tag` and push commands; they are the owner's (localOnly) and the push publishes the Release. Tags are `v` + the version without the build number.
 7. Never run `flutter build` yourself; the owner builds and uploads.
 
 ## Red flags
